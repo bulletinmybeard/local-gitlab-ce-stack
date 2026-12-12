@@ -7,11 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-12
+
 ### Changed
 - **Docker Images Updated** (staged GitLab upgrade; do not skip required upgrade stops):
   - GitLab CE: 18.7.0 -> 18.7.7 (first stage toward 19.6.3)
   - GitLab Runner: alpine3.21-511a9606 -> alpine3.21-v18.7.0 (aligned with GitLab 18.7)
   - Traefik: 3.6.5 -> 3.8.1
+- **Docker network moved to `172.16.0.0/16`** (was `172.31.0.0/16`): GitLab CE at `172.16.0.2`, Traefik at `172.16.0.10` - `traefik-data/certs/dynamic.yml` and `trusted_proxies` updated accordingly
+- **GitLab Runner**: metrics `listen_address = "0.0.0.0:9252"`, `request_concurrency = 2`; removed the pinned arm64 `helper_image`
+- Disabled `prometheus['monitor_kubernetes']` (no Kubernetes in this stack)
+
+### Added
+- `ensure_network()` in `scripts/gitlab/start-gitlab.sh`: creates `gitlab-network` with the expected subnet and fails loudly if an existing network uses a different one (replaces `docker network create ... || true`)
 
 ## [2.0.0] - 2025-12-31
 

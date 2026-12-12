@@ -1,5 +1,6 @@
 # GitLab Local Development Environment
 
+[![Version](https://img.shields.io/badge/version-2.1.0-blue?logo=git&logoColor=white)](https://github.com/bulletinmybeard/local-gitlab-ce-stack/releases)
 [![GitLab CE](https://img.shields.io/badge/GitLab%20CE-18.7.7-FCA121?logo=gitlab)](https://about.gitlab.com/)
 [![GitLab Runner](https://img.shields.io/badge/GitLab%20Runner-alpine3.21--v18.7.0-FCA121?logo=gitlab)](https://docs.gitlab.com/runner/)
 [![Traefik](https://img.shields.io/badge/Traefik-3.8.1-24A1C1?logo=traefikproxy&logoColor=white)](https://traefik.io/)
