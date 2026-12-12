@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - `ensure_network()` in `scripts/gitlab/start-gitlab.sh`: creates `gitlab-network` with the expected subnet and fails loudly if an existing network uses a different one (replaces `docker network create ... || true`)
+- **Health endpoints for external monitoring**: readiness/liveness probes are now served on a dedicated, health-only port (`127.0.0.1:8551` -> container `8081`), configurable via `GITLAB_HEALTH_BIND` / `GITLAB_HEALTH_PORT`
+  - New `docker/gitlab/nginx/health.conf`, included in GitLab's nginx via `nginx['custom_nginx_config']` (wired into both `docker-compose.yml` and `docker-compose.gitlab.yml`)
+  - Serves `/health`, `/health?all=1`, `/health/readiness`, `/health/liveness` and passes `/-/readiness` / `/-/liveness` through; the GitLab UI and API are not reachable on that port
+  - Solves `gitlab_rails['monitoring_whitelist']` being loopback-only, which made `/-/readiness` return `404` on the published GitLab port
 
 ## [2.0.0] - 2025-12-31
 

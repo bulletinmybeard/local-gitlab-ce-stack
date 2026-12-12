@@ -24,7 +24,7 @@ A Docker Compose stack for running GitLab CE with GitLab Runner locally. Perfect
 
 - **Docker**: Version 20.10 or higher
 - **Docker Compose**: Version 2.0 or higher
-- **Available Ports**: 8550 (HTTP), 443 (HTTPS), 2222 (SSH), 8080 (Traefik Dashboard), 9252 (metrics)
+- **Available Ports**: 8550 (HTTP), 8551 (health), 443 (HTTPS), 2222 (SSH), 8080 (Traefik Dashboard), 9252 (metrics)
 - **Memory**: Minimum 4GB RAM recommended
 - **Storage**: At least 10GB free disk space
 
@@ -96,6 +96,7 @@ First startup takes about 2-5 minutes. The script will:
 - **Username**: root
 - **Password**: Check your `.env` file
 - **Demo User**: johndoe (password in `.env`)
+- **Health**: <http://localhost:8551/health>
 
 ## Usage Modes
 
@@ -147,6 +148,33 @@ Requires additional setup - see [Traefik Configuration](#traefik-configuration) 
 
 - **root** - Administrator account
 - **johndoe** - Demo user with full access to demo-group
+
+## Health Endpoints
+
+The stack exposes GitLab's readiness and liveness probes on a dedicated, health-only port (default `8551` on the host, `8081` inside the container) so external monitoring can poll them. The GitLab web UI and API are **not** served on that port - anything other than the endpoints below returns 404.
+
+GitLab itself only answers `/-/readiness` and `/-/liveness` for clients inside `gitlab_rails['monitoring_whitelist']` (loopback by default), which is why `http://localhost:8550/-/readiness` returns 404. The health listener proxies to GitLab over loopback, so it works from the host and from other containers.
+
+| Endpoint                | Meaning                                                             |
+|:------------------------|:--------------------------------------------------------------------|
+| `/health`               | Shallow readiness - 200 when GitLab is up and the database answers  |
+| `/health?all=1`         | Deep readiness - also checks Redis, Gitaly, Sidekiq, workhorse, ... |
+| `/health/readiness`     | Same as `/health` (accepts `?all=1`)                                |
+| `/health/liveness`      | Liveness - 200 when the application process is alive                |
+| `/-/readiness`          | GitLab's native readiness path, passed through as-is                |
+| `/-/liveness`           | GitLab's native liveness path, passed through as-is                 |
+
+```bash
+curl http://localhost:8551/health                 # {"status":"ok",...}
+curl "http://localhost:8551/health?all=1"         # deep check, all dependencies
+curl http://localhost:8551/health/liveness        # {"status":"ok"}
+```
+
+The listener is defined in `docker/gitlab/nginx/health.conf` and included through `nginx['custom_nginx_config']`.
+
+- **Binding**: `127.0.0.1` by default. Set `GITLAB_HEALTH_BIND` / `GITLAB_HEALTH_PORT` in `.env` (e.g. `GITLAB_HEALTH_BIND=0.0.0.0`) to let a remote monitor reach it.
+- **From inside the compose network**: `http://gitlab:8081/health` or `http://172.16.0.2:8081/health`.
+- Both modes are covered: standalone (`docker-compose.yml`) and Traefik (`docker-compose.gitlab.yml`) publish the same port.
 
 ## Security
 

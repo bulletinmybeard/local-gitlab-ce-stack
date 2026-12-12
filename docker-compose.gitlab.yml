@@ -12,12 +12,16 @@ services:
     restart: unless-stopped
     ports:
       - "2222:22"
+      # Health-only endpoint (readiness/liveness) for external monitoring.
+      - "${GITLAB_HEALTH_BIND:-127.0.0.1}:${GITLAB_HEALTH_PORT:-8551}:8081"
     volumes:
       - gitlab-config:/etc/gitlab
       - gitlab-data:/var/opt/gitlab
       - ./docker/gitlab/scripts:/opt/scripts
       - runner-config:/opt/runner-config
       - ./docker/gitlab/local-gitlab.pub:/opt/local-gitlab.pub
+      # Health-only nginx server block (included via nginx['custom_nginx_config']).
+      - ./docker/gitlab/nginx/health.conf:/etc/gitlab/health-nginx.conf:ro
       - /var/run/docker.sock:/var/run/docker.sock
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost/-/readiness?all=1"]
@@ -48,6 +52,8 @@ services:
         # every scrape cycle and floods the prometheus log with errors.
         prometheus['monitor_kubernetes'] = false
         nginx['hsts_max_age'] = 0
+        # Serve /health, /-/readiness and /-/liveness on a dedicated port (8081).
+        nginx['custom_nginx_config'] = "include /etc/gitlab/health-nginx.conf;"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     env_file:

@@ -222,6 +222,7 @@ if [ "$USE_TRAEFIK" = true ]; then
 else
     echo "   GitLab URL:        http://localhost:8550"
 fi
+echo "   Health:            http://localhost:${GITLAB_HEALTH_PORT:-8551}/health"
 echo "   SSH:               git@localhost:2222"
 echo "   Username:          root"
 echo "   Password:          $PASSWORD"
