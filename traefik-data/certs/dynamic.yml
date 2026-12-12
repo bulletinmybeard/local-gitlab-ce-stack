@@ -32,4 +32,4 @@ http:
     gitlab:
       loadBalancer:
         servers:
-          - url: "http://172.31.0.2:80"
+          - url: "http://172.16.0.2:80"

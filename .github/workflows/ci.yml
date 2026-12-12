@@ -13,7 +13,7 @@ jobs:
     name: Shell Script Validation
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           submodules: false
 
@@ -24,7 +24,8 @@ jobs:
       - name: Run ShellCheck
         run: |
           echo "Checking shell scripts..."
-          find . -name "*.sh" -type f -not -path "./test-ssh-clone/*" | while read -r script; do
+          find . -name "*.sh" -type f \
+            -not -path "./test-ssh-clone/*" | while read -r script; do
             echo "Checking: $script"
             shellcheck -S warning -e SC1090,SC1091,SC2155 "$script" || exit 1
           done
@@ -34,7 +35,7 @@ jobs:
     name: Docker Validation
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           submodules: false
 
@@ -47,7 +48,9 @@ jobs:
       - name: Check for hardcoded secrets
         run: |
           echo "Checking for potential secrets..."
-          if grep -E "(password|token|secret|key)[:=]\s*['\"]?[A-Za-z0-9]{8,}" docker-compose.yml | grep -v "GITLAB_ROOT_PASSWORD"; then
+          if grep -E \
+            "(password|token|secret|key)[:=]\s*['\"]?[A-Za-z0-9]{8,}" \
+            docker-compose.yml | grep -v "GITLAB_ROOT_PASSWORD"; then
             echo "Warning: Found potential hardcoded secrets (review above)"
           else
             echo "No obvious hardcoded secrets found"
@@ -57,7 +60,7 @@ jobs:
     name: YAML Validation
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           submodules: false
 
@@ -68,7 +71,8 @@ jobs:
       - name: Run yamllint
         run: |
           echo "Checking YAML files..."
-          find . -name "*.yml" -o -name "*.yaml" | grep -v test-ssh-clone | while read -r file; do
+          find . -name "*.yml" -o -name "*.yaml" \
+            | grep -v test-ssh-clone | while read -r file; do
             echo "Checking: $file"
             yamllint -d relaxed "$file" || true
           done

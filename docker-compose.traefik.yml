@@ -1,10 +1,10 @@
 services:
   traefik-gitlab:
-    image: traefik:3.6.5
+    image: traefik:3.8.1
     container_name: traefik-gitlab
     networks:
       gitlab-network:
-        ipv4_address: 172.31.0.10
+        ipv4_address: 172.16.0.10
     restart: unless-stopped
     ports:
       - "80:80"
