@@ -20,7 +20,7 @@ services:
       - ./docker/gitlab/scripts:/opt/scripts
       - runner-config:/opt/runner-config
       - ./docker/gitlab/local-gitlab.pub:/opt/local-gitlab.pub
-      # Health-only nginx server block (included via nginx['custom_nginx_config']).
+      # Health-only nginx block (via nginx['custom_nginx_config']).
       - ./docker/gitlab/nginx/health.conf:/etc/gitlab/health-nginx.conf:ro
       - /var/run/docker.sock:/var/run/docker.sock
     healthcheck:
@@ -48,11 +48,11 @@ services:
         gitlab_rails['gitlab_experiment_enabled'] = false
         gitlab_rails['version_check_enabled'] = false
         gitlab_rails['update_notification_enabled'] = false
-        # Running in plain Docker, not Kubernetes: k8s service discovery fails on
+        # Plain Docker, not Kubernetes: k8s service discovery fails on
         # every scrape cycle and floods the prometheus log with errors.
         prometheus['monitor_kubernetes'] = false
         nginx['hsts_max_age'] = 0
-        # Serve /health, /-/readiness and /-/liveness on a dedicated port (8081).
+        # Serve /health, /-/readiness, /-/liveness on dedicated port 8081.
         nginx['custom_nginx_config'] = "include /etc/gitlab/health-nginx.conf;"
     extra_hosts:
       - "host.docker.internal:host-gateway"

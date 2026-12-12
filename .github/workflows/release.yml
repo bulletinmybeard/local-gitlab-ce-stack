@@ -118,16 +118,16 @@ jobs:
           ${BACKTICKS}bash
           git clone https://github.com/${REPO}.git
           cd local-gitlab-ce-stack
-               
+
           cp .env.sample .env
           # Edit .env with your passwords
-          
+
           # Generate SSH keys
           ./scripts/gitlab/generate-ssh-keys.sh
-          
+
           # Start without Traefik
           ./scripts/gitlab/start-gitlab.sh
-          
+
           # Start with additional Traefik container for HTTPS
           ./scripts/gitlab/start-gitlab.sh --traefik
           ${BACKTICKS}
