@@ -1,12 +1,12 @@
 services:
   gitlab:
-    image: gitlab/gitlab-ce:18.7.0-ce.0
+    image: gitlab/gitlab-ce:18.7.7-ce.0
     hostname: gitlab
     container_name: gitlab
     networks:
       gitlab-network:
         # Assign a static IP address to the GitLab container.
-        ipv4_address: 172.31.0.2
+        ipv4_address: 172.16.0.2
     restart: unless-stopped
     ports:
       - "8550:80"
@@ -48,6 +48,9 @@ services:
         gitlab_rails['gitlab_experiment_enabled'] = false
         gitlab_rails['version_check_enabled'] = false
         gitlab_rails['update_notification_enabled'] = false
+        # Running in plain Docker, not Kubernetes: k8s service discovery fails on
+        # every scrape cycle and floods the prometheus log with errors.
+        prometheus['monitor_kubernetes'] = false
         nginx['hsts_max_age'] = 0
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -56,11 +59,11 @@ services:
     entrypoint: ["/opt/scripts/entrypoint.sh"]
 
   gitlab-runner:
-    image: gitlab/gitlab-runner:alpine3.21-511a9606
+    image: gitlab/gitlab-runner:alpine3.21-v18.7.0
     container_name: gitlab-runner
     networks:
       gitlab-network:
-        ipv4_address: 172.31.0.3
+        ipv4_address: 172.16.0.3
     restart: unless-stopped
     ports:
       # Expose the metrics port

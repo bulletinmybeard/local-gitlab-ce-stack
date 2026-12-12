@@ -407,6 +407,7 @@ generate_runner_config() {
 concurrent = 4
 check_interval = 3
 shutdown_timeout = 0
+listen_address = "0.0.0.0:9252"
 
 [session_server]
   session_timeout = 1800
@@ -422,9 +423,9 @@ EOF
   clone_url = "http://gitlab"
   token = "${token}"
   executor = "docker"
+  request_concurrency = 2
   [runners.docker]
     image = "${image}"
-    helper_image = "gitlab/gitlab-runner-helper:arm64-v17.7.0"
     privileged = true
     disable_cache = false
     volumes = ["/var/run/docker.sock:/var/run/docker.sock", "/cache"]

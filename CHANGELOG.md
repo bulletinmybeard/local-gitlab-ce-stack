@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Docker Images Updated** (staged GitLab upgrade; do not skip required upgrade stops):
+  - GitLab CE: 18.7.0 -> 18.7.7 (first stage toward 19.6.3)
+  - GitLab Runner: alpine3.21-511a9606 -> alpine3.21-v18.7.0 (aligned with GitLab 18.7)
+  - Traefik: 3.6.5 -> 3.8.1
+
 ## [2.0.0] - 2025-12-31
 
 ### Changed

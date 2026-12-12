@@ -3,12 +3,12 @@
 
 services:
   gitlab:
-    image: gitlab/gitlab-ce:18.7.0-ce.0
+    image: gitlab/gitlab-ce:18.7.7-ce.0
     hostname: gitlab
     container_name: gitlab
     networks:
       gitlab-network:
-        ipv4_address: 172.31.0.2
+        ipv4_address: 172.16.0.2
     restart: unless-stopped
     ports:
       - "2222:22"
@@ -30,7 +30,7 @@ services:
         external_url 'https://gitlab.localhost'
         nginx['listen_port'] = 80
         nginx['listen_https'] = false
-        gitlab_rails['trusted_proxies'] = ['172.31.0.10']
+        gitlab_rails['trusted_proxies'] = ['172.16.0.10']
         gitlab_rails['initial_root_password'] = ENV['GITLAB_ROOT_PASSWORD']
         gitlab_rails['gitlab_shell_ssh_port'] = 2222
         gitlab_rails['gitlab_ssh_host'] = 'localhost'
@@ -44,6 +44,9 @@ services:
         gitlab_rails['gitlab_experiment_enabled'] = false
         gitlab_rails['version_check_enabled'] = false
         gitlab_rails['update_notification_enabled'] = false
+        # Running in plain Docker, not Kubernetes: k8s service discovery fails on
+        # every scrape cycle and floods the prometheus log with errors.
+        prometheus['monitor_kubernetes'] = false
         nginx['hsts_max_age'] = 0
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -52,11 +55,11 @@ services:
     entrypoint: ["/opt/scripts/entrypoint.sh"]
 
   gitlab-runner:
-    image: gitlab/gitlab-runner:alpine3.21-511a9606
+    image: gitlab/gitlab-runner:alpine3.21-v18.7.0
     container_name: gitlab-runner
     networks:
       gitlab-network:
-        ipv4_address: 172.31.0.3
+        ipv4_address: 172.16.0.3
     restart: unless-stopped
     ports:
       - "9252:9252"

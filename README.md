@@ -1,8 +1,8 @@
 # GitLab Local Development Environment
 
-[![GitLab CE](https://img.shields.io/badge/GitLab%20CE-18.7.0-FCA121?logo=gitlab)](https://about.gitlab.com/)
-[![GitLab Runner](https://img.shields.io/badge/GitLab%20Runner-alpine3.21--511a9606-FCA121?logo=gitlab)](https://docs.gitlab.com/runner/)
-[![Traefik](https://img.shields.io/badge/Traefik-3.6.5-24A1C1?logo=traefikproxy&logoColor=white)](https://traefik.io/)
+[![GitLab CE](https://img.shields.io/badge/GitLab%20CE-18.7.7-FCA121?logo=gitlab)](https://about.gitlab.com/)
+[![GitLab Runner](https://img.shields.io/badge/GitLab%20Runner-alpine3.21--v18.7.0-FCA121?logo=gitlab)](https://docs.gitlab.com/runner/)
+[![Traefik](https://img.shields.io/badge/Traefik-3.8.1-24A1C1?logo=traefikproxy&logoColor=white)](https://traefik.io/)
 [![Docker](https://img.shields.io/badge/Docker-20.10%2B-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 [![Docker Compose](https://img.shields.io/badge/Docker%20Compose-2.0%2B-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -32,12 +32,12 @@ A Docker Compose stack for running GitLab CE with GitLab Runner locally. Perfect
 ```text
 ┌──────────────────────────────────────────────────────┐
 │                  Docker Network                      │
-│          (gitlab-network: 172.31.0.0/16)             │
+│          (gitlab-network: 172.16.0.0/16)             │
 ├──────────────────────────────────────────────────────┤
 │                                                      │
 │  ┌─────────────────────┐                             │
 │  │   Traefik Proxy     │                             │
-│  │   (172.31.0.10)     │                             │
+│  │   (172.16.0.10)     │                             │
 │  │                     │                             │
 │  │  - HTTP → HTTPS     │                             │
 │  │  - Auto SSL/TLS     │                             │
@@ -47,7 +47,7 @@ A Docker Compose stack for running GitLab CE with GitLab Runner locally. Perfect
 │             ▼                                        │
 │  ┌─────────────────────┐       ┌──────────────────┐  │
 │  │   GitLab CE         │       │   GitLab Runner  │  │
-│  │   (172.31.0.2)      │◄──────┤   (172.31.0.3)   │  │
+│  │   (172.16.0.2)      │◄──────┤   (172.16.0.3)   │  │
 │  │                     │       │                  │  │
 │  │  - Web UI (80)      │       │  - 4 Runners:    │  │
 │  │  - Git SSH (2222)   │       │    • General     │  │

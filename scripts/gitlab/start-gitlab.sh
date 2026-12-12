@@ -64,8 +64,32 @@ if [ "$USE_TRAEFIK" = true ]; then
 fi
 
 echo ""
+# The containers pin static IPs, so the network MUST use this subnet.
+# NOTE: only RFC1918 ranges work here - 172.16.0.0/12 covers 172.16.x - 172.31.x.
+# A subnet such as 172.32.0.0/16 is public space and breaks GitLab's bundled
+# alertmanager, which refuses to start without a private IP address.
+NETWORK_NAME="gitlab-network"
+NETWORK_SUBNET="172.16.0.0/16"
+
+ensure_network() {
+    if docker network inspect "$NETWORK_NAME" >/dev/null 2>&1; then
+        CURRENT_SUBNET=$(docker network inspect "$NETWORK_NAME" \
+            --format '{{range .IPAM.Config}}{{.Subnet}}{{end}}')
+        if [ "$CURRENT_SUBNET" != "$NETWORK_SUBNET" ]; then
+            echo ""
+            echo "ERROR: network '$NETWORK_NAME' uses subnet '${CURRENT_SUBNET:-none}', expected '$NETWORK_SUBNET'."
+            echo "Static IPs in the compose files are pinned to $NETWORK_SUBNET."
+            echo "Recreate it with: ./scripts/gitlab/stop-gitlab.sh [--traefik] && docker network rm $NETWORK_NAME"
+            exit 1
+        fi
+        echo "Docker network '$NETWORK_NAME' exists ($NETWORK_SUBNET)"
+    else
+        docker network create --subnet "$NETWORK_SUBNET" "$NETWORK_NAME"
+    fi
+}
+
 echo "Creating Docker network if not exists..."
-docker network create gitlab-network 2>/dev/null || true
+ensure_network
 
 echo "Creating runner-config volume..."
 docker volume create runner-config 2>/dev/null || true
@@ -88,7 +112,7 @@ if [ -n "$GITLAB_VOLUME_EXISTS" ] && [ ! -f "$INIT_FLAG" ]; then
         echo "Cleanup complete. Continuing with fresh start..."
         echo ""
         echo "Re-creating Docker network..."
-        docker network create gitlab-network 2>/dev/null || true
+        ensure_network
         echo "Re-creating runner-config volume..."
         docker volume create runner-config 2>/dev/null || true
     fi
