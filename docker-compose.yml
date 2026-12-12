@@ -67,7 +67,7 @@ services:
     restart: unless-stopped
     ports:
       # Expose the metrics port
-      - "9252:9252"
+      - "127.0.0.1:9252:9252"
     volumes:
       # Allow Docker-in-Docker
       - /var/run/docker.sock:/var/run/docker.sock
